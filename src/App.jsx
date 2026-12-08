@@ -24,6 +24,25 @@ import { israeliLocations } from './data/israeliLocations'
 import { supabase } from './supabaseClient'
 import { PromotionalPagesAdmin, PromotionalPage } from './PromotionalPages'
 
+function getValidWebsiteUrl(value) {
+  const trimmed = String(value || '').trim()
+  if (!trimmed) return ''
+
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`
+
+  try {
+    const parsed = new URL(candidate)
+
+    if (!['http:', 'https:'].includes(parsed.protocol)) return ''
+    if (!parsed.hostname || parsed.username || parsed.password) return ''
+
+    return parsed.href
+  } catch {
+    return ''
+  }
+}
 function App() {
 
   const navigate = useNavigate()
@@ -177,8 +196,9 @@ const [pendingPublishAfterAuth, setPendingPublishAfterAuth] = useState(false)
   'ספורט וכושר',
   'תחביבים ואוספים',
   'שירותים אישיים',
-  'אחר'
-]
+  'אחר',
+  'בריאות'
+].sort((a, b) => a.localeCompare(b, 'he'))
 
 
 
@@ -557,6 +577,7 @@ const [updatingLikeListingId, setUpdatingLikeListingId] = useState(null)
   longitude: null,
   service_location_is_precise: false,
   contact_name: '',
+  website_url: '',
   phone: ''
 })
 const [imageFile, setImageFile] = useState(null)
@@ -688,6 +709,7 @@ useEffect(() => {
       longitude: null,
       service_location_is_precise: false,
       contact_name: '',
+      website_url: '',
       phone: ''
     })
 
@@ -2175,6 +2197,7 @@ const handleOpenPublishModal = () => {
   longitude: null,
   service_location_is_precise: false,
   contact_name: '',
+  website_url: '',
   phone: ''
 })
     setImageFile(null)
@@ -2256,6 +2279,7 @@ location: formData.location,
       advertiser_longitude: formData.advertiser_longitude,
       service_location_is_precise: formData.service_location_is_precise === true,
       contact_name: formData.contact_name,
+      website_url: String(formData.website_url || '').trim() || null,
       phone: formData.phone,
       image_url: imageUrl,
       image_urls: imageUrls,
@@ -2305,6 +2329,7 @@ location: item.location || '',
     longitude: item.service_location_is_precise === true ? item.longitude ?? null : null,
     service_location_is_precise: item.service_location_is_precise === true,
     contact_name: item.contact_name || '',
+    website_url: item.website_url || '',
     phone: item.phone || ''
   })
 
@@ -2412,6 +2437,7 @@ location: formData.location,
   advertiser_longitude: formData.advertiser_longitude,
   service_location_is_precise: formData.service_location_is_precise === true,
   contact_name: formData.contact_name,
+  website_url: String(formData.website_url || '').trim() || null,
   phone: formData.phone,
   image_url: imageUrl,
   image_urls: finalAdditionalImages,
@@ -6983,6 +7009,16 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
 
           {/* כפתורי פעולה */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+            {getValidWebsiteUrl(selectedListing.website_url) && (
+              <a
+                href={getValidWebsiteUrl(selectedListing.website_url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold py-3.5 rounded-xl transition"
+              >
+                🌐 כניסה לאתר
+              </a>
+            )}
 
             {/* צור קשר */}
             {selectedListing.phone && (
@@ -10540,6 +10576,20 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
               </div>
 
             </div>
+            <div className="mt-4">
+              <label className="block text-sm font-bold text-slate-700 mb-2">
+                אתר המפרסם (לא חובה)
+              </label>
+              <input
+                type="text"
+                name="website_url"
+                inputMode="url"
+                placeholder="https://example.com"
+                value={formData.website_url}
+                onChange={handleChange}
+                className="w-full px-4 py-3.5 border border-slate-200 rounded-2xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400 text-sm text-slate-800 placeholder:text-slate-400 transition"
+              />
+            </div>
 
           </div>
 
@@ -11765,6 +11815,20 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
 
               </div>
 
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm font-bold text-slate-700 mb-2">
+                אתר המפרסם (לא חובה)
+              </label>
+              <input
+                type="text"
+                name="website_url"
+                inputMode="url"
+                placeholder="https://example.com"
+                value={formData.website_url}
+                onChange={handleChange}
+                className="w-full px-4 py-3.5 border border-slate-200 rounded-2xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:border-emerald-400 text-sm text-slate-800 placeholder:text-slate-400 transition"
+              />
             </div>
 
           </div>
