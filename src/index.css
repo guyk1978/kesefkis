@@ -8,3 +8,46 @@ body {
   direction: rtl;
   background-color: #FFF8ED;
 }
+/* Mobile screen entrance transitions */
+@media (max-width: 639px) {
+  .mobile-screen-enter {
+    animation: mobile-screen-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  .mobile-screen-panel-enter {
+    animation: mobile-panel-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+
+  @keyframes mobile-screen-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes mobile-panel-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 44px, 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-screen-enter,
+  .mobile-screen-panel-enter {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

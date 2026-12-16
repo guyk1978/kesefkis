@@ -4,8 +4,8 @@
     "description":  "כלים פיננסיים פשוטים ונוחים לחישוב וניהול כסף",
     "start_url":  "/",
     "display":  "standalone",
-    "background_color":  "#D97706",
-    "theme_color":  "#D97706",
+    "background_color":  "#FFF7ED",
+    "theme_color":  "#FFF7ED",
     "orientation":  "portrait-primary",
     "icons":  [
                   {
