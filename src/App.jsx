@@ -331,6 +331,23 @@ useEffect(() => {
 
   const [loading, setLoading] = useState(true)
   const [showInitialSplash, setShowInitialSplash] = useState(true)
+  const [splashMinimumElapsed, setSplashMinimumElapsed] = useState(false)
+
+  // Keep the splash visible for at least 5 seconds.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSplashMinimumElapsed(true)
+    }, 5000)
+
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  // Hide only after both the minimum time and data loading are complete.
+  useEffect(() => {
+    if (!loading && splashMinimumElapsed) {
+      setShowInitialSplash(false)
+    }
+  }, [loading, splashMinimumElapsed])
 
   // חיפוש וסינון מודעות
 const [searchTerm, setSearchTerm] = useState(() => {
@@ -1535,7 +1552,7 @@ const listingsWithAdvertiser = (data || []).map((listing) => ({
   }
 
   setLoading(false)
-  setShowInitialSplash(false)
+
 }
 
 
@@ -2992,18 +3009,32 @@ const advertiserPageCreatedAt =
   return (
     <div className="min-h-screen bg-[#F5F5F0] text-slate-800 dir-rtl flex flex-col pb-[calc(66px+env(safe-area-inset-bottom))] sm:pb-0">
       {showInitialSplash && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#FFF7ED]" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
-          <img src="/splash-screen.jpeg" alt="כסף כיס" className="h-full w-full object-contain" fetchPriority="high" />
+        <div
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 overflow-hidden bg-[#FFFFFF]"
+          style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
+        >
+          <video
+            src="/splash-animation.webm"
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            aria-label="כסף כיס"
+            className="w-[min(90vw,508px)] h-auto max-h-[62vh] object-contain"
+          />
+          <div className="text-2xl sm:text-3xl font-black tracking-tight text-[#B8860B]">
+            כסף כיס
+          </div>
         </div>
       )}
       {/* סרגל עליון Header */}
       <header
-  className="hidden sm:block sticky top-0 z-50 bg-[#D97706] border-b border-[#B45309] shadow-[0_2px_14px_rgba(15,23,42,0.08)]"
+  className="hidden sm:block sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm"
 >
-  <div className="max-w-6xl mx-auto px-2.5 sm:px-4">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
 
-<div className="min-h-[54px] sm:min-h-[60px] flex items-center justify-between gap-2">
+<div className="min-h-[68px] sm:min-h-[72px] flex items-center justify-between gap-2">
 
   {/* =========================================
       צד ימין - לוגו + משתמש
@@ -3019,11 +3050,11 @@ const advertiserPageCreatedAt =
 
 
   <div className="block text-right leading-tight">
-    <div className="text-2xl sm:text-2xl font-black text-white tracking-tight whitespace-nowrap">
+    <div className="text-2xl sm:text-2xl font-black text-slate-900 tracking-tight whitespace-nowrap">
       כסף כיס
     </div>
 
-    <div className="hidden sm:block text-[11px] font-medium text-white/90 mt-0.5">
+    <div className="hidden sm:block text-[11px] font-medium text-slate-500 mt-0.5">
       עבודות • שירותים • אנשים
     </div>
   </div>
@@ -3107,7 +3138,7 @@ const advertiserPageCreatedAt =
 >
   <div className="relative group">
 
-    <div className="p-[2px] rounded-full bg-gradient-to-br from-blue-300 via-blue-500 to-slate-500 shadow-lg shadow-black/20 group-hover:shadow-blue-400/20 group-hover:scale-105 transition-all duration-200">
+    <div className="p-[2px] rounded-full bg-slate-200 shadow-sm group-hover:bg-slate-300 group-hover:scale-105 transition-all duration-200">
 
       {user.user_metadata?.avatar_url ? (
         <img
@@ -3132,7 +3163,7 @@ const advertiserPageCreatedAt =
       ) : null}
 
       <div
-        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-blue-600 text-white items-center justify-center font-bold text-xs sm:text-sm border-2 border-slate-900 ${
+        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-700 text-white items-center justify-center font-bold text-xs sm:text-sm border-2 border-white ${
           user.user_metadata?.avatar_url ? 'hidden' : 'flex'
         }`}
       >
@@ -3142,7 +3173,7 @@ const advertiserPageCreatedAt =
     </div>
 
     {/* נקודת סטטוס */}
-    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-blue-400 rounded-full border-2 border-white shadow-sm" />
+    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 bg-emerald-500 rounded-full border-2 border-white shadow-sm" />
 
   </div>
 </summary>
@@ -3550,7 +3581,7 @@ const advertiserPageCreatedAt =
     setAuthMode('login')
     setIsAuthModalOpen(true)
   }}
-  className="h-9 sm:h-10 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold text-slate-900 bg-white border border-amber-400 shadow-sm hover:bg-amber-50 hover:border-amber-500 hover:shadow-md transition-all whitespace-nowrap"
+  className="h-10 px-4 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-all whitespace-nowrap"
 >
   התחברות
 </button>
@@ -3570,7 +3601,7 @@ const advertiserPageCreatedAt =
       type="button"
       onClick={() => setIsHowItWorksOpen(true)}
       title="איך זה עובד?"
-      className="hidden sm:flex h-9 px-2.5 sm:px-3.5 rounded-xl items-center justify-center gap-1.5 text-white/90 hover:text-white hover:bg-white/15 transition"
+      className="hidden sm:flex h-10 px-3.5 rounded-xl items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
     >
       <span className="text-base">
         ❓
@@ -3597,8 +3628,8 @@ const advertiserPageCreatedAt =
         aria-label="המועדפים שלי"
         className={`hidden sm:flex relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl items-center justify-center transition ${
           currentView === 'favorites'
-            ? 'bg-amber-500/15 text-amber-300'
-            : 'text-white/90 hover:text-white hover:bg-white/15'
+            ? 'bg-emerald-50 text-emerald-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
         }`}
       >
         <span className="text-base sm:text-lg leading-none">
@@ -3606,7 +3637,7 @@ const advertiserPageCreatedAt =
         </span>
 
         {favoriteListings.length > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-500 text-white text-[8px] font-extrabold flex items-center justify-center border-2 border-slate-900">
+          <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-amber-500 text-white text-[8px] font-extrabold flex items-center justify-center border-2 border-white">
             {favoriteListings.length > 99
               ? '99+'
               : favoriteListings.length}
@@ -3622,14 +3653,14 @@ const advertiserPageCreatedAt =
         type="button"
         onClick={() => setMessagesModalOpen(true)}
         title="הודעות"
-        className="hidden sm:flex relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-[#B45309] hover:bg-[#FFF3E0] transition"
+        className="hidden sm:flex relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
       >
         <span className="text-base sm:text-lg leading-none">
           💬
         </span>
 
         {unreadMessagesCount > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[8px] font-extrabold flex items-center justify-center border-2 border-slate-900">
+          <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-red-500 text-white text-[8px] font-extrabold flex items-center justify-center border-2 border-white">
             {unreadMessagesCount > 99
               ? '99+'
               : unreadMessagesCount}
@@ -3657,8 +3688,8 @@ const advertiserPageCreatedAt =
         }
         className={`hidden sm:flex h-10 px-3 rounded-xl items-center gap-1.5 text-xs font-bold transition ${
           currentView === 'my-listings'
-            ? 'bg-emerald-400/15 text-emerald-300'
-            : 'text-white/90 hover:text-white hover:bg-white/15'
+            ? 'bg-emerald-50 text-emerald-700'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
         }`}
       >
         <span className="text-sm">
@@ -3674,11 +3705,11 @@ const advertiserPageCreatedAt =
     )}
 
 
-/* פרסום מודעה */}
+{/* פרסום מודעה */}
 <button
   type="button"
   onClick={handleOpenPublishModal}
-  className="hidden sm:flex relative h-10 sm:h-11 px-4 sm:px-6 rounded-xl bg-[#D97706] hover:bg-[#B45309] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-[0_4px_14px_rgba(217,119,6,0.25)] hover:shadow-[0_5px_18px_rgba(217,119,6,0.35)] border border-[#B45309] transition-colors duration-200 flex items-center gap-2 whitespace-nowrap"
+  className="hidden sm:flex relative h-11 px-5 sm:px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-[0_4px_14px_rgba(21,128,61,0.18)] hover:shadow-[0_5px_18px_rgba(21,128,61,0.25)] border border-[#15803D] transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
 >
   <span className="relative text-2xl sm:text-3xl leading-none font-normal">
     +
@@ -3967,7 +3998,7 @@ const advertiserPageCreatedAt =
   <div className="hidden sm:block relative min-h-[300px] lg:min-h-[360px]">
 
     <img
-      src="/hero-kesefkis.png"
+      src="/hero-kesefkis-desktop.png"
       alt="כסף כיס - עבודות, שירותים ופריטים מקומיים"
       className="absolute inset-0 w-full h-full object-cover object-center"
     />
