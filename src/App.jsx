@@ -4076,7 +4076,7 @@ const advertiserPageCreatedAt =
   currentView === 'liked' ||
   isAdvertiserPage) && (
   <section className={`relative -mx-4 mb-0 overflow-hidden sm:overflow-visible rounded-none border-0 bg-white shadow-none sm:mx-0 sm:mb-8 sm:rounded-none sm:border-0 sm:shadow-none sm:-mt-8 ${
-  currentView === 'favorites' ? 'hidden sm:block' : ''
+  ''
 }` }>
 
     {/* פס צבע עליון */}
@@ -4161,7 +4161,7 @@ const advertiserPageCreatedAt =
   {/* =====================================================
       מחשב / טאבלט - Hero רחב
   ===================================================== */}
-  <div className="hidden sm:block relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-visible min-h-[380px] lg:min-h-[420px] rounded-none border-y border-amber-300 bg-gradient-to-br from-amber-300 via-rose-300 to-teal-300 shadow-xl">
+<div className="relative w-screen sm:w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw)] sm:[margin-inline-start:calc(50%_-_50vw+8px)] overflow-visible min-h-[380px] lg:min-h-[420px] rounded-none border-y border-amber-300 bg-gradient-to-br from-amber-300 via-rose-300 to-teal-300 shadow-xl">
 
     {/* תוכן */}
     <div className="relative z-10 min-h-[380px] lg:min-h-[420px] flex items-center justify-center text-center">
@@ -4510,7 +4510,7 @@ const advertiserPageCreatedAt =
          ===================================================== */
       <>
       {currentView === 'liked' && (
-        <div className="hidden sm:block relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[260px] lg:min-h-[300px] rounded-none border-y border-pink-200 bg-gradient-to-br from-pink-100 via-fuchsia-50 to-violet-100 shadow-sm">
+        <div className="relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[220px] sm:min-h-[260px] lg:min-h-[300px] rounded-none border-y border-pink-200 bg-gradient-to-br from-pink-100 via-fuchsia-50 to-violet-100 shadow-sm">
 
           <div className="relative z-10 min-h-[260px] lg:min-h-[300px] flex flex-col items-center justify-center text-center px-5 py-10">
 
@@ -4535,7 +4535,7 @@ const advertiserPageCreatedAt =
       )}
 
       {currentView === 'my-listings' && (
-        <div className="hidden sm:block relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[260px] lg:min-h-[300px] rounded-none border-y border-sky-200 bg-gradient-to-br from-sky-100 via-indigo-50 to-violet-100 shadow-sm">
+        <div className="relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[220px] sm:min-h-[260px] lg:min-h-[300px] rounded-none border-y border-sky-200 bg-gradient-to-br from-sky-100 via-indigo-50 to-violet-100 shadow-sm">
 
           <div className="relative z-10 min-h-[260px] lg:min-h-[300px] flex flex-col items-center justify-center text-center px-5 py-10">
 
@@ -4559,7 +4559,7 @@ const advertiserPageCreatedAt =
         </div>
       )}
 
-      <div className={`relative overflow-hidden sm:min-h-[300px] lg:min-h-[360px] ${currentView === 'my-listings' || currentView === 'liked' ? 'sm:hidden' : ''}`}>
+      <div className={`relative overflow-hidden sm:min-h-[300px] lg:min-h-[360px] ${currentView === 'my-listings' || currentView === 'liked' ? 'hidden' : ''}`}>
 
   {/* תמונת Hero */}
   <img
