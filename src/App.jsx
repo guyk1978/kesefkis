@@ -4478,12 +4478,88 @@ const advertiserPageCreatedAt =
 
   </div>
 
+) : currentView === 'favorites' ? (
+
+      <div className="relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[220px] sm:min-h-[260px] lg:min-h-[300px] rounded-none border-y border-emerald-200 bg-gradient-to-br from-emerald-100 via-white to-teal-100 shadow-sm">
+
+        <div className="relative z-10 min-h-[220px] sm:min-h-[260px] lg:min-h-[300px] flex flex-col items-center justify-center text-center px-5 py-10">
+
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200 bg-white/80 text-3xl text-emerald-600 shadow-sm">
+            ★
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#173B3A] mb-3">
+            המועדפים שלי
+          </h1>
+
+          <p className="max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed font-medium text-slate-600">
+            כל המודעות ששמרת במקום אחד, כדי שיהיה לך קל לחזור אליהן.
+          </p>
+
+          <div className="mt-4 rounded-full border border-emerald-200 bg-white/75 px-4 py-1.5 text-sm font-bold text-emerald-800">
+            {baseListings.length} מודעות שמורות
+          </div>
+
+        </div>
+      </div>
+
 ) : (
 
       /* =====================================================
          מצב רגיל: המודעות שלי / המודעות שאהבתי
          ===================================================== */
-      <div className="relative overflow-hidden sm:min-h-[300px] lg:min-h-[360px]">
+      <>
+      {currentView === 'liked' && (
+        <div className="hidden sm:block relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[260px] lg:min-h-[300px] rounded-none border-y border-pink-200 bg-gradient-to-br from-pink-100 via-fuchsia-50 to-violet-100 shadow-sm">
+
+          <div className="relative z-10 min-h-[260px] lg:min-h-[300px] flex flex-col items-center justify-center text-center px-5 py-10">
+
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-pink-200 bg-white/80 text-3xl text-pink-600 shadow-sm">
+              &#x2764;
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#57345F] mb-3">
+              &#x05D4;&#x05DE;&#x05D5;&#x05D3;&#x05E2;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05D4;&#x05D1;&#x05EA;&#x05D9;
+            </h1>
+
+            <p className="max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed font-medium text-slate-600">
+              &#x05DB;&#x05DC; &#x05D4;&#x05DE;&#x05D5;&#x05D3;&#x05E2;&#x05D5;&#x05EA; &#x05E9;&#x05E1;&#x05D9;&#x05DE;&#x05E0;&#x05EA; &#x05D1;&#x05DE;&#x05E7;&#x05D5;&#x05DD; &#x05D0;&#x05D7;&#x05D3; &#x2014; &#x05DB;&#x05D3;&#x05D9; &#x05E9;&#x05EA;&#x05D5;&#x05DB;&#x05DC; &#x05DC;&#x05D7;&#x05D6;&#x05D5;&#x05E8; &#x05D1;&#x05E7;&#x05DC;&#x05D5;&#x05EA; &#x05DC;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E6;&#x05D0; &#x05D7;&#x05DF; &#x05D1;&#x05E2;&#x05D9;&#x05E0;&#x05D9;&#x05DA;.
+            </p>
+
+            <div className="mt-4 rounded-full border border-pink-200 bg-white/75 px-4 py-1.5 text-sm font-bold text-pink-800">
+              {baseListings.length} &#x05DE;&#x05D5;&#x05D3;&#x05E2;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05D4;&#x05D1;&#x05EA;
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {currentView === 'my-listings' && (
+        <div className="hidden sm:block relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-hidden min-h-[260px] lg:min-h-[300px] rounded-none border-y border-sky-200 bg-gradient-to-br from-sky-100 via-indigo-50 to-violet-100 shadow-sm">
+
+          <div className="relative z-10 min-h-[260px] lg:min-h-[300px] flex flex-col items-center justify-center text-center px-5 py-10">
+
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-200 bg-white/80 text-3xl text-sky-700 shadow-sm">
+              &#x1F4C4;
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#173B3A] mb-3">
+              &#x05D4;&#x05DE;&#x05D5;&#x05D3;&#x05E2;&#x05D5;&#x05EA; &#x05E9;&#x05E4;&#x05E8;&#x05E1;&#x05DE;&#x05EA;&#x05D9;
+            </h1>
+
+            <p className="max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed font-medium text-slate-600">
+              &#x05DB;&#x05DC; &#x05D4;&#x05DE;&#x05D5;&#x05D3;&#x05E2;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05DA; &#x05D1;&#x05DE;&#x05E7;&#x05D5;&#x05DD; &#x05D0;&#x05D7;&#x05D3; &#x2014; &#x05E0;&#x05D9;&#x05D4;&#x05D5;&#x05DC; &#x05E7;&#x05DC; &#x05D5;&#x05E0;&#x05D5;&#x05D7; &#x05E9;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05E1;&#x05D5;&#x05DE;&#x05D9;&#x05DD; &#x05E9;&#x05DC;&#x05DA;.
+            </p>
+
+            <div className="mt-4 rounded-full border border-sky-200 bg-white/75 px-4 py-1.5 text-sm font-bold text-sky-800">
+              {baseListings.length} &#x05DE;&#x05D5;&#x05D3;&#x05E2;&#x05D5;&#x05EA; &#x05E9;&#x05E4;&#x05E8;&#x05E1;&#x05DE;&#x05EA;
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      <div className={`relative overflow-hidden sm:min-h-[300px] lg:min-h-[360px] ${currentView === 'my-listings' || currentView === 'liked' ? 'sm:hidden' : ''}`}>
 
   {/* תמונת Hero */}
   <img
@@ -4588,6 +4664,7 @@ const advertiserPageCreatedAt =
   </div>
 
 </div>
+      </>
 
     )}
 
@@ -6540,11 +6617,9 @@ const advertiserPageCreatedAt =
           navigate(`/${encodeURIComponent('פרסום')}/${encodeURIComponent(page.slug)}`, { state: { backgroundLocation: location } })
         }
       }}
-      className="group relative flex flex-row-reverse gap-3 min-w-0 min-h-[190px] overflow-hidden rounded-2xl bg-white shadow-sm cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+      className="group relative flex h-full min-w-0 min-h-[190px] flex-col overflow-hidden rounded-2xl bg-white cursor-pointer shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
-      <div className="hidden" />
-
-      <div className="w-24 sm:w-32 self-start m-3 aspect-[3/4] shrink-0 bg-amber-50 flex items-center justify-center overflow-hidden">
+      <div className="relative w-full aspect-[16/9] shrink-0 bg-slate-100 flex items-center justify-center overflow-hidden rounded-t-2xl rounded-b-none">
         {page.image_url ? (
           <img
             src={page.image_url}
@@ -6553,40 +6628,51 @@ const advertiserPageCreatedAt =
             loading="lazy"
           />
         ) : (
-          <span className="text-3xl">?</span>
+          <div className="flex flex-col items-center gap-1 text-slate-400">
+            <span className="text-2xl">?</span>
+            <span className="text-xs">אין תמונה</span>
+          </div>
         )}
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col py-4 px-3">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-1">
-            {"\u05e4\u05e8\u05e1\u05d5\u05dd"}
-          </span>
-          {page.category && (
-            <span className="text-xs text-slate-500 truncate">
-              {page.category}
+      <div className="h-full min-w-0 p-3 sm:p-4 flex flex-col gap-0">
+        <div className="flex-1 min-w-0 flex flex-col pt-3">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[10px] sm:text-xs font-bold text-amber-700">
+              {"\u05e4\u05e8\u05e1\u05d5\u05dd"}
             </span>
+
+            {page.category && (
+              <span className="text-xs text-slate-500 truncate">
+                {page.category}
+              </span>
+            )}
+          </div>
+
+          <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-6 line-clamp-2">
+            {page.title}
+          </h3>
+
+          {page.location && (
+            <div className="flex items-center gap-1 mt-1 min-w-0">
+              <span className="text-xs shrink-0">{"\uD83D\uDCCD"}</span>
+              <span className="text-xs font-semibold text-slate-600 truncate">
+                {page.location}
+              </span>
+            </div>
           )}
-        </div>
 
-        <h3 className="font-extrabold text-slate-900 text-sm sm:text-base mb-2 line-clamp-2">
-          {page.title}
-        </h3>
+          {page.description && (
+            <p className="mt-2 text-sm sm:text-[15px] text-slate-600 leading-6 line-clamp-2">
+              {page.description}
+            </p>
+          )}
 
-        {page.description && (
-          <p className="text-sm text-slate-600 leading-5 line-clamp-3">
-            {page.description}
-          </p>
-        )}
-
-        {page.location && (
-          <p className="text-xs text-slate-500 mt-2">
-            ?? {page.location}
-          </p>
-        )}
-
-        <div className="mt-auto pt-3 text-sm font-bold text-amber-700">
-          {"\u05dc\u05e4\u05e8\u05d8\u05d9\u05dd \u05e0\u05d5\u05e1\u05e4\u05d9\u05dd \u2190"}
+          <div className="mt-auto pt-3 border-t border-slate-100 text-right">
+            <span className="text-xs sm:text-sm font-bold text-amber-700">
+              {"\u05dc\u05e4\u05e8\u05d8\u05d9\u05dd \u05e0\u05d5\u05e1\u05e4\u05d9\u05dd \u2190"}
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -6652,7 +6738,7 @@ const advertiserPageCreatedAt =
             שורה עליונה — משתמש + מועדפים
             ===================================================== */}
                 {/* תמונה בצד ימין */}
-        <div className="relative w-full aspect-[16/9] shrink-0 bg-slate-100 flex items-center justify-center overflow-hidden rounded-xl">
+        <div className="relative -mx-3 -mt-3 sm:-mx-4 sm:-mt-4 aspect-[16/9] shrink-0 bg-slate-100 flex items-center justify-center overflow-hidden rounded-t-2xl rounded-b-none">
           {(() => {
             const listingImage = item.image_url || (
               Array.isArray(item.image_urls) ? item.image_urls[0] : null
