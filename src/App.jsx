@@ -448,6 +448,78 @@ const [itemConditionFilter, setItemConditionFilter] = useState('all')
 const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
 const [showMobileSearchFilters, setShowMobileSearchFilters] = useState(false)
 const [showMobileSearchPanel, setShowMobileSearchPanel] = useState(false)
+const [globalSearchTerm, setGlobalSearchTerm] = useState('')
+const [showGlobalSearchResults, setShowGlobalSearchResults] = useState(false)
+const [globalSearchPlaceholder, setGlobalSearchPlaceholder] = useState('')
+
+useEffect(() => {
+  const examples = [
+    'חפש שירות ליד הבית...',
+    'מחפש בעל מקצוע?',
+    'אולי פריט שחסר לך?'
+  ]
+
+  let phraseIndex = 0
+  let characterIndex = 0
+  let deleting = false
+  let hold = 0
+
+  const timer = window.setInterval(() => {
+    if (hold > 0) {
+      hold -= 1
+      return
+    }
+
+    const phrase = examples[phraseIndex]
+
+    if (!deleting) {
+      characterIndex += 1
+      setGlobalSearchPlaceholder(phrase.slice(0, characterIndex))
+
+      if (characterIndex >= phrase.length) {
+        deleting = true
+        hold = 10
+      }
+    } else {
+      characterIndex -= 1
+      setGlobalSearchPlaceholder(phrase.slice(0, characterIndex))
+
+      if (characterIndex <= 0) {
+        deleting = false
+        phraseIndex = (phraseIndex + 1) % examples.length
+        hold = 3
+      }
+    }
+  }, 90)
+
+  return () => window.clearInterval(timer)
+}, [])
+
+useEffect(() => {
+  if (!showGlobalSearchResults) return
+
+  const handlePointerDown = (event) => {
+    const wrapper = document.getElementById('kesefkis-global-search-wrap')
+
+    if (wrapper && !wrapper.contains(event.target)) {
+      setShowGlobalSearchResults(false)
+    }
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      setShowGlobalSearchResults(false)
+    }
+  }
+
+  document.addEventListener('pointerdown', handlePointerDown)
+  document.addEventListener('keydown', handleKeyDown)
+
+  return () => {
+    document.removeEventListener('pointerdown', handlePointerDown)
+    document.removeEventListener('keydown', handleKeyDown)
+  }
+}, [showGlobalSearchResults])
 
 const requestUserLocation = () => {
   if (!navigator.geolocation) {
@@ -2710,6 +2782,92 @@ const baseListings =
           : listings
 
 
+const getGlobalSearchText = (value) =>
+  String(value || '').trim().toLocaleLowerCase('he')
+
+const globalSearchQuery = getGlobalSearchText(globalSearchTerm)
+
+const globalSearchMatches = globalSearchQuery
+  ? listings.filter((item) => {
+      if (item.is_paused === true) return false
+
+      const itemCategories =
+        Array.isArray(item.categories) && item.categories.length > 0
+          ? item.categories
+          : [item.category]
+
+      const serviceLevelLabels = {
+        beginner: 'מתחיל לומד',
+        knowledgeable: 'בעל ידע ויכולת לעזור',
+        experienced: 'מנוסה',
+        professional: 'בעל מקצוע'
+      }
+
+      const conditionLabels = {
+        new: 'חדש',
+        used: 'משומש',
+        defective: 'תקול או מקולקל'
+      }
+
+      const searchableValues = [
+        item.title,
+        item.description,
+        item.category,
+        item.location,
+        item.advertiser_name,
+        item.contact_name,
+        item.listing_type,
+        serviceLevelLabels[item.service_level],
+        conditionLabels[item.item_condition],
+        ...itemCategories
+      ]
+
+      return searchableValues.some((value) =>
+        getGlobalSearchText(value).includes(globalSearchQuery)
+      )
+    })
+  : []
+
+const globalServiceResults = globalSearchMatches
+  .filter((item) =>
+    ['offer', 'request'].includes(item.listing_type)
+  )
+  .slice(0, 4)
+
+const globalItemResults = globalSearchMatches
+  .filter((item) =>
+    ['item_offer', 'item_request'].includes(item.listing_type)
+  )
+  .slice(0, 4)
+
+const globalCategoryResults = globalSearchQuery
+  ? categories
+      .filter((category) =>
+        getGlobalSearchText(category).includes(globalSearchQuery)
+      )
+      .slice(0, 4)
+  : []
+
+const globalAdvertiserResults = globalSearchMatches
+  .reduce((results, item) => {
+    if (!item.user_id) return results
+
+    const alreadyAdded = results.some(
+      (existing) =>
+        String(existing.user_id) === String(item.user_id)
+    )
+
+    if (!alreadyAdded) results.push(item)
+
+    return results
+  }, [])
+  .slice(0, 4)
+
+const hasGlobalSearchResults =
+  globalServiceResults.length > 0 ||
+  globalItemResults.length > 0 ||
+  globalCategoryResults.length > 0 ||
+  globalAdvertiserResults.length > 0
 const normalizeLocation = (value) => {
   return (value || '')
     .trim()
@@ -3031,15 +3189,15 @@ const advertiserPageCreatedAt =
       <header
   className="hidden sm:block sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm"
 >
-  <div className="max-w-7xl mx-auto px-4 sm:px-6">
+  <div className="w-full px-5 xl:px-8">
 
 
-<div className="min-h-[68px] sm:min-h-[72px] flex items-center justify-between gap-2">
+<div className="min-h-[88px] flex items-center justify-between gap-5">
 
   {/* =========================================
       צד ימין - לוגו + משתמש
       ========================================= */}
-  <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink-0 flex-1">
+  <div className="flex items-center gap-3 sm:gap-5 min-w-0 shrink-0">
 
     {/* לוגו */}
 <button
@@ -3050,12 +3208,8 @@ const advertiserPageCreatedAt =
 
 
   <div className="block text-right leading-tight">
-    <div className="text-2xl sm:text-2xl font-black text-slate-900 tracking-tight whitespace-nowrap">
+    <div className="text-4xl lg:text-[2.75rem] font-semibold text-[#B8860B] tracking-tight whitespace-nowrap">
       כסף כיס
-    </div>
-
-    <div className="hidden sm:block text-[11px] font-medium text-slate-500 mt-0.5">
-      עבודות • שירותים • אנשים
     </div>
   </div>
 </button>
@@ -3591,6 +3745,18 @@ const advertiserPageCreatedAt =
   </div>
 
 
+  {/* ניווט מרכזי */}
+  <nav aria-label="ניווט ראשי" className="hidden xl:flex flex-1 items-center justify-center gap-2 min-w-0">
+    <button type="button" onClick={() => document.getElementById('search-filters-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="px-4 py-2 rounded-xl text-base font-medium text-slate-700 hover:text-[#B45309] hover:bg-[#FFF3E0] whitespace-nowrap transition">
+      חיפוש
+    </button>
+    <button type="button" onClick={() => document.getElementById('categories-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="px-4 py-2 rounded-xl text-base font-medium text-slate-700 hover:text-[#B45309] hover:bg-[#FFF3E0] whitespace-nowrap transition">
+      קטגוריות
+    </button>
+    <button type="button" onClick={() => document.getElementById('listings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="px-4 py-2 rounded-xl text-base font-medium text-slate-700 hover:text-[#B45309] hover:bg-[#FFF3E0] whitespace-nowrap transition">
+      כל המודעות
+    </button>
+  </nav>
   {/* =========================================
       צד שמאל - פעולות
       ========================================= */}
@@ -3709,9 +3875,9 @@ const advertiserPageCreatedAt =
 <button
   type="button"
   onClick={handleOpenPublishModal}
-  className="hidden sm:flex relative h-11 px-5 sm:px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-[0_4px_14px_rgba(21,128,61,0.18)] hover:shadow-[0_5px_18px_rgba(21,128,61,0.25)] border border-[#15803D] transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
+  className="kesefkis-publish-cta hidden sm:flex relative h-11 px-5 sm:px-6 rounded-xl bg-[#F5B942] hover:bg-[#E9A72E] active:scale-[0.98] text-[#183B2B] font-extrabold text-sm sm:text-base border border-[#E9A72E] transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
 >
-  <span className="relative text-2xl sm:text-3xl leading-none font-normal">
+  <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-[#183B2B]/10 text-2xl sm:text-3xl leading-none font-bold">
     +
   </span>
 
@@ -3909,7 +4075,7 @@ const advertiserPageCreatedAt =
   currentView === 'favorites' ||
   currentView === 'liked' ||
   isAdvertiserPage) && (
-  <section className={`relative -mx-4 mb-0 overflow-hidden rounded-none border-0 bg-white shadow-none sm:mx-0 sm:mb-8 sm:rounded-none sm:border-0 sm:shadow-none sm:-mt-8 ${
+  <section className={`relative -mx-4 mb-0 overflow-hidden sm:overflow-visible rounded-none border-0 bg-white shadow-none sm:mx-0 sm:mb-8 sm:rounded-none sm:border-0 sm:shadow-none sm:-mt-8 ${
   currentView === 'favorites' ? 'hidden sm:block' : ''
 }` }>
 
@@ -3922,7 +4088,7 @@ const advertiserPageCreatedAt =
   /* =====================================================
      HERO - דף הבית
      ===================================================== */
-  <div className="relative overflow-hidden">
+  <div className="relative overflow-hidden sm:overflow-visible">
 
   {/* =====================================================
       מובייל - תמונה מעל התוכן
@@ -3995,31 +4161,12 @@ const advertiserPageCreatedAt =
   {/* =====================================================
       מחשב / טאבלט - Hero רחב
   ===================================================== */}
-  <div className="hidden sm:block relative min-h-[300px] lg:min-h-[360px]">
-
-    <img
-      src="/hero-kesefkis-desktop.png"
-      alt="כסף כיס - עבודות, שירותים ופריטים מקומיים"
-      className="absolute inset-0 w-full h-full object-cover object-center"
-    />
-
-    {/* שכבת בהירות לטקסט */}
-    <div
-      className="absolute inset-0"
-      style={{
-        background:
-          'linear-gradient(to left, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.94) 30%, rgba(255,255,255,0.68) 45%, rgba(255,255,255,0.18) 62%, rgba(255,255,255,0) 76%)'
-      }}
-    />
-
-    {/* מעבר עדין ללבן בתחתית */}
-    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white/60 to-transparent" />
-
+  <div className="hidden sm:block relative w-[calc(100vw-16px)] max-w-none [margin-inline-start:calc(50%_-_50vw+8px)] overflow-visible min-h-[380px] lg:min-h-[420px] rounded-none border-y border-amber-300 bg-gradient-to-br from-amber-300 via-rose-300 to-teal-300 shadow-xl">
 
     {/* תוכן */}
-    <div className="relative z-10 min-h-[300px] lg:min-h-[360px] flex items-center">
+    <div className="relative z-10 min-h-[380px] lg:min-h-[420px] flex items-center justify-center text-center">
 
-      <div className="w-full lg:w-[56%] px-5 py-6 sm:px-8 sm:py-7 lg:px-12 lg:py-8 text-right">
+      <div className="w-full max-w-4xl mx-auto px-5 py-10 sm:px-8 lg:px-12 text-center">
 
         <div className="inline-flex items-center gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-white/85 border border-amber-200 text-amber-700 text-xs sm:text-sm font-bold backdrop-blur-sm shadow-sm">
           <span className="w-2 h-2 rounded-full bg-amber-500" />
@@ -4030,42 +4177,211 @@ const advertiserPageCreatedAt =
 
         <p className="text-sm sm:text-base lg:text-lg text-slate-700 leading-relaxed font-medium max-w-xl">עבודות קטנות, שירותים ופריטים — קרוב לבית.</p>
 
-        <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-2.5">
+        <div id="kesefkis-global-search-wrap" className="mt-8 mx-auto w-full max-w-2xl relative">
 
-          <button
-            type="button"
-            onClick={handleOpenPublishModal}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-[0_4px_14px_rgba(217,119,6,0.25)] transition-all duration-200"
-          >
-            <span className="text-xl leading-none font-normal">
-              +
-            </span>
+  <label
+    htmlFor="kesefkis-global-search"
+    className="block mb-3 text-sm font-bold text-slate-700 text-center"
+  >
+    חיפוש בכל הלוח
+  </label>
 
-            <span>
-              צור מודעה
-            </span>
-          </button>
+  <div className="flex items-center gap-3 rounded-full border border-amber-200 bg-white px-6 py-4 shadow-lg transition focus-within:border-amber-400 focus-within:ring-4 focus-within:ring-amber-100">
 
-          <button
-            type="button"
-            onClick={() => {
-              document.getElementById('listings-section')?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-              })
-            }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white/90 hover:bg-white border border-slate-300 hover:border-amber-300 text-slate-700 hover:text-amber-700 font-bold text-sm sm:text-base shadow-sm hover:shadow-md transition-all duration-200 backdrop-blur-sm"
-          >
-            <span>
-              מצא עבודות ושירותים
-            </span>
+    <span
+      aria-hidden="true"
+      className="text-2xl text-amber-600"
+    >
+      ⌕
+    </span>
 
-            <span className="text-base">
-              ↓
-            </span>
-          </button>
+    <input
+      id="kesefkis-global-search"
+      type="search"
+      value={globalSearchTerm}
+      onFocus={() => setShowGlobalSearchResults(true)}
+      onChange={(event) => {
+        setGlobalSearchTerm(event.target.value)
+        setShowGlobalSearchResults(true)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setShowGlobalSearchResults(false)
+          event.currentTarget.blur()
+        }
+      }}
+      placeholder={globalSearchPlaceholder}
+      autoComplete="off"
+      className="w-full min-w-0 bg-transparent text-right text-base font-medium text-slate-800 outline-none placeholder:text-slate-400"
+      aria-label="חיפוש שירותים, פריטים, קטגוריות ומפרסמים"
+      aria-expanded={
+        showGlobalSearchResults && Boolean(globalSearchTerm.trim())
+      }
+      aria-controls="kesefkis-global-search-results"
+    />
+
+    {globalSearchTerm && (
+      <button
+        type="button"
+        onClick={() => {
+          setGlobalSearchTerm('')
+          setShowGlobalSearchResults(false)
+        }}
+        className="shrink-0 rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100"
+        aria-label="נקה חיפוש"
+      >
+        ✕
+      </button>
+    )}
+
+  </div>
+
+  {showGlobalSearchResults && globalSearchTerm.trim() && (
+    <div
+      id="kesefkis-global-search-results"
+      className="absolute left-0 right-0 top-full z-[100] mt-3 max-h-[65vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 text-right shadow-2xl"
+      dir="rtl"
+    >
+
+      {!hasGlobalSearchResults ? (
+        <p className="py-4 text-sm font-medium text-slate-500">
+          לא נמצאו תוצאות לחיפוש הזה.
+        </p>
+      ) : (
+        <div className="space-y-4">
+
+          {globalServiceResults.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-extrabold text-slate-800">
+                שירותים
+              </h3>
+
+              <div className="space-y-1">
+                {globalServiceResults.map((item) => (
+                  <button
+                    key={`service-${item.id}`}
+                    type="button"
+                    onClick={() => {
+                      setSelectedListing(item)
+                      setShowGlobalSearchResults(false)
+                      navigate(`/מודעה/${item.id}`)
+                    }}
+                    className="block w-full rounded-xl px-3 py-2 text-right hover:bg-amber-50 transition"
+                  >
+                    <span className="block text-sm font-bold text-slate-800">
+                      {item.title}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {item.listing_type === 'offer'
+                        ? 'מציע שירות'
+                        : 'מחפש שירות'}
+                      {item.location ? ` · ${item.location}` : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {globalItemResults.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-extrabold text-slate-800">
+                פריטים
+              </h3>
+
+              <div className="space-y-1">
+                {globalItemResults.map((item) => (
+                  <button
+                    key={`item-${item.id}`}
+                    type="button"
+                    onClick={() => {
+                      setSelectedListing(item)
+                      setShowGlobalSearchResults(false)
+                      navigate(`/מודעה/${item.id}`)
+                    }}
+                    className="block w-full rounded-xl px-3 py-2 text-right hover:bg-amber-50 transition"
+                  >
+                    <span className="block text-sm font-bold text-slate-800">
+                      {item.title}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {item.listing_type === 'item_offer'
+                        ? 'מציע פריט'
+                        : 'מחפש פריט'}
+                      {item.location ? ` · ${item.location}` : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {globalCategoryResults.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-extrabold text-slate-800">
+                קטגוריות
+              </h3>
+
+              <div className="flex flex-wrap gap-2">
+                {globalCategoryResults.map((category) => (
+                  <button
+                    key={`category-${category}`}
+                    type="button"
+                    onClick={() => {
+                      const slug = category
+                        .trim()
+                        .replace(/\s+/g, '-')
+
+                      setCategoryFilter(category)
+                      setShowGlobalSearchResults(false)
+                      navigate(`/קטגוריה/${slug}`)
+                    }}
+                    className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-bold text-amber-800 hover:bg-amber-100 transition"
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {globalAdvertiserResults.length > 0 && (
+            <div>
+              <h3 className="mb-2 text-sm font-extrabold text-slate-800">
+                מפרסמים
+              </h3>
+
+              <div className="space-y-1">
+                {globalAdvertiserResults.map((item) => (
+                  <button
+                    key={`advertiser-${item.user_id}`}
+                    type="button"
+                    onClick={() => {
+                      setShowGlobalSearchResults(false)
+                      navigate(`/מפרסם/${item.user_id}`)
+                    }}
+                    className="block w-full rounded-xl px-3 py-2 text-right hover:bg-amber-50 transition"
+                  >
+                    <span className="block text-sm font-bold text-slate-800">
+                      {item.advertiser_name || item.contact_name || 'מפרסם'}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {item.advertiser_listing_count || 0} מודעות
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
         </div>
+      )}
+
+    </div>
+  )}
+
+</div>
+
 
       </div>
 
@@ -4381,8 +4697,7 @@ const advertiserPageCreatedAt =
     ===================================================== */}
 {currentView === 'home' && (
   <div
-  id="search-filters-section"
-  className="bg-transparent md:rounded-none md:border md:border-slate-200 md:bg-white p-0 md:p-5 mb-0 md:mb-6 md:shadow-sm scroll-mt-20"
+  id="search-filters-section" className="bg-transparent md:rounded-none md:border md:border-slate-200 md:bg-white p-0 md:p-5 mb-0 md:mb-6 md:shadow-sm scroll-mt-28"
 >
     <div className="md:hidden -mx-4 rounded-none border-0 bg-white shadow-none overflow-hidden">
 
@@ -5603,7 +5918,7 @@ const advertiserPageCreatedAt =
 
   {/* קטגוריות SEO */}
 {currentView === 'home' && (
-  <section className="mb-6">
+  <section id="categories-section" className="mb-6 scroll-mt-28">
 
     {/* =====================================================
         מובייל - אקורדיון קטגוריות
@@ -6103,7 +6418,7 @@ const advertiserPageCreatedAt =
     </div>
   )}
 
-  <div id="listings-section" className="scroll-mt-6" />
+  <div id="listings-section" className="scroll-mt-28" />
 
 {/* תוכן SEO לדפי קטגוריה ומיקום */}
 {(categoryFilter !== 'all' || locationFilter !== 'all') && (
@@ -6210,7 +6525,7 @@ const advertiserPageCreatedAt =
 
     <div className="w-full">
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
   {currentView === 'home' && promotionalPages.map((page) => (
     <div
       key={"promo-" + page.id}
@@ -6225,9 +6540,9 @@ const advertiserPageCreatedAt =
           navigate(`/${encodeURIComponent('פרסום')}/${encodeURIComponent(page.slug)}`, { state: { backgroundLocation: location } })
         }
       }}
-      className="group relative flex flex-row-reverse gap-3 min-w-0 min-h-[190px] overflow-hidden rounded-none border border-amber-200 bg-white cursor-pointer transition-all duration-200 hover:shadow-md"
+      className="group relative flex flex-row-reverse gap-3 min-w-0 min-h-[190px] overflow-hidden rounded-2xl bg-white shadow-sm cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
     >
-      <div className="absolute top-0 inset-x-0 h-1 bg-amber-400" />
+      <div className="hidden" />
 
       <div className="w-24 sm:w-32 self-start m-3 aspect-[3/4] shrink-0 bg-amber-50 flex items-center justify-center overflow-hidden">
         {page.image_url ? (
@@ -6309,24 +6624,18 @@ const advertiserPageCreatedAt =
   currentView === 'my-listings'
   ? 'min-h-[250px]'
   : 'min-h-[190px]'
-} overflow-hidden rounded-2xl border bg-white cursor-pointer shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
-        item.is_featured &&
+} overflow-hidden rounded-2xl bg-white cursor-pointer shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
+        item.is_featured === true &&
         item.featured_until &&
-        new Date(item.featured_until) > new Date()
-          ? 'border-amber-400 ring-1 ring-amber-200'
-          : item.listing_type === 'item_request'
-            ? 'border-purple-200'
-            : item.listing_type === 'item_offer'
-              ? 'border-orange-200'
-              : item.listing_type === 'request'
-                ? 'border-blue-200'
-                : 'border-[#D5DFD8]'
+        new Date(item.featured_until).getTime() > Date.now()
+          ? '!bg-amber-100/90 shadow-[0_10px_30px_rgba(217,119,6,0.30)]'
+          : ''
       }`}
     >
 
       {/* פס צבעוני עליון */}
       <div
-        className={`absolute top-0 inset-x-0 h-1 ${
+        className={`hidden ${
           item.listing_type === 'item_request'
             ? 'bg-purple-500'
             : item.listing_type === 'item_offer'
@@ -12305,7 +12614,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
     FOOTER
 ========================================================= */}
 
-<footer className="mt-12 bg-[#173B3A] text-white">
+<footer className="mt-12 bg-[#142B2A] text-white">
   <div className="max-w-5xl mx-auto px-4 py-10 sm:py-12">
 
     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 items-start">
@@ -12326,7 +12635,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
           לוח עבודות, שירותים ופריטים מקומיים
         </p>
 
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-400 mt-1">
           מפרסמים, מחפשים ומתחברים.
         </p>
       </div>
@@ -12429,7 +12738,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
                 alert('לא הצלחנו להעתיק את הקישור.')
               }
             }}
-            className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center justify-center text-lg transition hover:-translate-y-0.5"
+            className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/15 flex items-center justify-center text-lg transition hover:-translate-y-0.5"
             aria-label="העתק קישור לאתר"
             title="העתק קישור"
           >
@@ -12449,7 +12758,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
         <nav className="flex flex-col gap-2.5 text-sm">
           <Link
             to="/"
-            className="text-slate-400 hover:text-emerald-400 transition"
+            className="text-slate-400 hover:text-[#F5B942] transition"
           >
             לוח המודעות
           </Link>
@@ -12457,7 +12766,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
           <button
   type="button"
   onClick={() => navigate('/why-kesef-kis', { state: { backgroundLocation: location } })}
-  className="text-slate-400 hover:text-emerald-400 transition text-right"
+  className="text-slate-400 hover:text-[#F5B942] transition text-right"
 >
   למה כסף כיס?
 </button>
@@ -12465,7 +12774,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
           <button
   type="button"
   onClick={() => navigate('/contact', { state: { backgroundLocation: location } })}
-  className="text-slate-400 hover:text-emerald-400 transition text-right"
+  className="text-slate-400 hover:text-[#F5B942] transition text-right"
 >
   צור קשר
 </button>
@@ -12473,7 +12782,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
           <button
   type="button"
   onClick={() => navigate('/terms', { state: { backgroundLocation: location } })}
-  className="text-slate-400 hover:text-emerald-400 transition text-right"
+  className="text-slate-400 hover:text-[#F5B942] transition text-right"
 >
   תנאי שימוש
 </button>
@@ -12481,7 +12790,7 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
           <button
   type="button"
   onClick={() => navigate('/privacy', { state: { backgroundLocation: location } })}
-  className="text-slate-400 hover:text-emerald-400 transition text-right"
+  className="text-slate-400 hover:text-[#F5B942] transition text-right"
 >
   מדיניות פרטיות
 </button>
@@ -12492,8 +12801,8 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
 
 
     {/* תחתית */}
-    <div className="border-t border-white/10 mt-9 pt-5 text-center">
-      <p className="text-xs text-slate-500">
+    <div className="border-t border-white/15 mt-9 pt-5 text-center">
+      <p className="text-xs text-slate-400">
         © {new Date().getFullYear()} כסף כיס. כל הזכויות שמורות.
       </p>
     </div>
