@@ -3756,6 +3756,9 @@ const advertiserPageCreatedAt =
     <button type="button" onClick={() => document.getElementById('listings-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="px-4 py-2 rounded-xl text-base font-medium text-slate-700 hover:text-[#B45309] hover:bg-[#FFF3E0] whitespace-nowrap transition">
       כל המודעות
     </button>
+    <a href="/מאמרים/" className="px-4 py-2 rounded-xl text-base font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 whitespace-nowrap transition">
+      מאמרים
+    </a>
   </nav>
   {/* =========================================
       צד שמאל - פעולות
@@ -12848,6 +12851,13 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
           >
             לוח המודעות
           </Link>
+
+          <a
+            href="/מאמרים/"
+            className="text-slate-400 hover:text-[#F5B942] transition text-right"
+          >
+            מאמרים ומדריכים
+          </a>
 
           <button
   type="button"
