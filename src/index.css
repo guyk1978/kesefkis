@@ -562,3 +562,46 @@ body {
   }
 }
 /* END KESefKIS-PUBLISH-CTA-ANIMATION */
+
+/* KESefKIS-HOMEPAGE-PROMO-ANIMATION */
+.kesefkis-home-promo {
+  animation: kesefkis-home-promo-enter 650ms ease-out both;
+}
+
+.kesefkis-home-promo-cta {
+  animation: kesefkis-home-promo-cta-enter 900ms ease-out 350ms both;
+}
+
+@keyframes kesefkis-home-promo-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kesefkis-home-promo-cta-enter {
+  0% {
+    opacity: 0.75;
+    transform: translateY(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kesefkis-home-promo,
+  .kesefkis-home-promo-cta {
+    animation: none !important;
+  }
+}
+/* END KESefKIS-HOMEPAGE-PROMO-ANIMATION */

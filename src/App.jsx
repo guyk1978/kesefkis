@@ -4693,6 +4693,56 @@ const advertiserPageCreatedAt =
 
 
 
+{/* KESefKIS-HOMEPAGE-PROMO-BANNER */}
+{currentView === 'home' &&
+  categoryFilter === 'all' &&
+  locationFilter === 'all' &&
+  !searchTerm.trim() && (
+  <section
+    dir="rtl"
+    aria-label="פרסום מודעות בחינם והזדמנויות מקומיות"
+    className="kesefkis-home-promo my-6 sm:my-8"
+  >
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-4xl text-center">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">
+          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-blue-500" />
+          הזדמנויות קטנות, קרוב לבית
+        </div>
+
+        <h2 className="mb-3 text-xl font-extrabold leading-relaxed text-slate-900 sm:text-2xl lg:text-3xl">
+          יש לך משהו להציע? אולי למישהו קרוב יש בדיוק צורך בו.
+        </h2>
+
+        <p className="mb-3 text-sm font-bold leading-relaxed text-slate-700 sm:text-base">
+          מפרסמים בחינם. מתחברים לאנשים קרובים. מרוויחים כסף בכיס.
+        </p>
+
+        <p className="mx-auto mb-5 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
+          מוצר יד שנייה, שירות קטן, עזרה לשכן או בקשה לעזרה – כל אחד יכול להציע משהו ולמצוא אנשים בסביבה שלו.
+        </p>
+
+        <p className="mb-5 text-sm font-extrabold text-slate-800">
+          הפרסום בחינם – ההזדמנות שלך.
+        </p>
+
+        <button
+          type="button"
+          onClick={handleOpenPublishModal}
+          className="kesefkis-home-promo-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-800 px-7 py-3 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+        >
+          פרסמו מודעה בחינם
+          <span aria-hidden="true">←</span>
+        </button>
+
+        <p className="mt-5 text-xs leading-relaxed text-slate-500">
+          KesefKis עשויה להציג פרסומות כדי לתמוך בהפעלת האתר. פרסום מודעות רגילות נשאר בחינם.
+        </p>
+      </div>
+    </div>
+  </section>
+)}
+
 {/* =========================================================
     בחירת סוג מודעה
 ========================================================= */}
@@ -6528,6 +6578,67 @@ const advertiserPageCreatedAt =
     </p>
   </section>
 )}
+{/* KESefKIS-COMPACT-PROMO-MY-LISTINGS */}
+{currentView === 'my-listings' && displayedListings.length > 0 && (
+  <section
+    dir="rtl"
+    aria-label="פרסום מודעה נוספת"
+    className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:px-6"
+  >
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="text-base font-extrabold text-slate-900">
+          יש לך עוד משהו להציע?
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">
+          אפשר לפרסם מודעה נוספת בחינם ולהגיע לאנשים בסביבה שלך.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleOpenPublishModal}
+        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+      >
+        פרסום מודעה נוספת
+        <span aria-hidden="true">←</span>
+      </button>
+    </div>
+  </section>
+)}
+
+{/* KESefKIS-COMPACT-PROMO-CATEGORY-SEARCH */}
+{currentView === 'home' &&
+  (categoryFilter !== 'all' ||
+   locationFilter !== 'all' ||
+   searchTerm.trim()) && (
+  <section
+    dir="rtl"
+    aria-label="פרסום מודעה בחינם"
+    className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:px-6"
+  >
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="text-base font-extrabold text-slate-900">
+          יש לך משהו להציע לאנשים באזור?
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-slate-600">
+          מוצר, שירות או עזרה – אפשר לפרסם מודעה רגילה בחינם ולהגיע לאנשים בסביבה.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleOpenPublishModal}
+        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+      >
+        פרסמו מודעה בחינם
+        <span aria-hidden="true">←</span>
+      </button>
+    </div>
+  </section>
+)}
+
 {/* רשימת המודעות */}
 {loading ? (
   <div className="flex flex-col items-center justify-center py-16 text-slate-500">
@@ -7670,6 +7781,29 @@ navigate(`/מפרסם/${selectedListing.user_id}`)
 
         </div>
 
+
+        {/* KESefKIS-COMPACT-PROMO-LISTING-DETAIL */}
+        <section
+          aria-label="פרסום מודעה נוספת"
+          className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+        >
+          <h3 className="text-base font-extrabold text-slate-900">
+            יש לך משהו נוסף להציע?
+          </h3>
+
+          <p className="mt-1 text-sm leading-relaxed text-slate-600">
+            פרסמו מודעה בחינם והתחברו לאנשים נוספים באזור שלכם.
+          </p>
+
+          <button
+            type="button"
+            onClick={handleOpenPublishModal}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-800 px-5 py-2.5 text-sm font-extrabold text-white transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:w-auto"
+          >
+            פרסום מודעה בחינם
+            <span aria-hidden="true">←</span>
+          </button>
+        </section>
 
         {/* סגירה */}
         <button
